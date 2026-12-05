@@ -181,7 +181,7 @@ export default function DesktopNavLinks() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.15 }}
-                className="absolute top-full left-1/2 z-50 mt-2 min-w-[12rem] -translate-x-1/2 rounded-xl border border-teal-200 bg-white py-2 shadow-xl"
+                className="absolute top-full left-1/2 z-50 mt-2 min-w-48 -translate-x-1/2 rounded-xl border border-teal-200 bg-white py-2 shadow-xl"
               >
                 {overflowItems.map((item) => (
                   <Link
