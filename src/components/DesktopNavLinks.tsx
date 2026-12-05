@@ -21,7 +21,7 @@ function isNavLinkActive(pathname: string, link: string): boolean {
 }
 
 function linkClassName(active: boolean): string {
-  return `text-sm font-medium transition-colors shrink-0 ${
+  return `inline-flex items-center gap-1.5 text-sm font-medium transition-colors shrink-0 ${
     active ? "text-teal-700" : "text-gray-700 hover:text-teal-600"
   }`;
 }
@@ -124,8 +124,9 @@ export default function DesktopNavLinks() {
           <span
             key={item.link}
             data-nav-measure-item
-            className="text-sm font-medium whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap"
           >
+            {item.icon ? <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
             {item.label}
           </span>
         ))}
@@ -145,7 +146,7 @@ export default function DesktopNavLinks() {
           prefetch={item.link === "/cabinet" ? false : undefined}
           className={linkClassName(isNavLinkActive(pathname, item.link))}
         >
-          {item.icon ? <item.icon className="h-4 w-4" aria-hidden="true" /> : null}
+          {item.icon ? <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
           {item.label}
         </Link>
       ))}
@@ -180,7 +181,7 @@ export default function DesktopNavLinks() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.15 }}
-                className="absolute top-full left-1/2 z-50 mt-2 min-w-[12rem] -translate-x-1/2 rounded-xl border border-teal-200 bg-white py-2 shadow-xl"
+                className="absolute top-full left-1/2 z-50 mt-2 min-w-48 -translate-x-1/2 rounded-xl border border-teal-200 bg-white py-2 shadow-xl"
               >
                 {overflowItems.map((item) => (
                   <Link
