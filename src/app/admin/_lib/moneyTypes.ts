@@ -8,7 +8,7 @@ export type { CrmLocationCode };
 export type PayrollRole = "MASTER" | "RECEIVER";
 export const PAYROLL_ROLE_LABELS: Record<PayrollRole, string> = { MASTER: "Мастер", RECEIVER: "Админ" };
 
-export type PayrollSettings = { masterBaseRub: number; receiverBaseRub: number };
+export type PayrollSettings = { masterBasePercent: number; receiverBasePercent: number };
 
 export type BonusType = { id: number; title: string; amountRub: number; role: PayrollRole; active: boolean; sortOrder: number };
 

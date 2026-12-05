@@ -150,7 +150,7 @@ function Report() {
 }
 
 function Settings() {
-  const [rates, setRates] = useState<{ masterBaseRub: string; receiverBaseRub: string } | null>(null);
+  const [rates, setRates] = useState<{ masterBasePercent: string; receiverBasePercent: string } | null>(null);
   const [types, setTypes] = useState<BonusType[]>([]);
   const [draft, setDraft] = useState<{ title: string; amountRub: string; role: PayrollRole }>({ title: "", amountRub: "", role: "MASTER" });
 
@@ -160,7 +160,7 @@ function Settings() {
         adminApi.get<PayrollSettings>("/crm/payroll/settings"),
         adminApi.get<BonusType[]>("/crm/payroll/bonus-types"),
       ]);
-      setRates({ masterBaseRub: String(s.data.masterBaseRub), receiverBaseRub: String(s.data.receiverBaseRub) });
+      setRates({ masterBasePercent: String(s.data.masterBasePercent), receiverBasePercent: String(s.data.receiverBasePercent) });
       setTypes(t.data);
     } catch (e) {
       toast.error(apiErrorText(e, "Не удалось загрузить настройки"));
@@ -173,7 +173,7 @@ function Settings() {
   const saveRates = async () => {
     if (!rates) return;
     try {
-      await adminApi.put("/crm/payroll/settings", { masterBaseRub: Number(rates.masterBaseRub) || 0, receiverBaseRub: Number(rates.receiverBaseRub) || 0 });
+      await adminApi.put("/crm/payroll/settings", { masterBasePercent: Number(rates.masterBasePercent) || 0, receiverBasePercent: Number(rates.receiverBasePercent) || 0 });
       toast.success("Ставки сохранены. Уже назначенные записи считаются по прежним ставкам.");
     } catch (e) {
       toast.error(apiErrorText(e, "Не удалось сохранить ставки"));
@@ -206,11 +206,11 @@ function Settings() {
         <h2 className="text-lg font-semibold text-slate-50">Базовая ставка за заказ</h2>
         <p className="text-sm text-slate-400">Копируется в начисление при назначении мастера или админа на запись; потом смена ставки старые записи не меняет.</p>
         <div className="flex flex-wrap items-end gap-3">
-          <Field label="Мастер, ₽">
-            <input type="number" min={0} className={fieldCls} value={rates.masterBaseRub} onChange={(e) => setRates({ ...rates, masterBaseRub: e.target.value })} />
+          <Field label="Мастер, %">
+            <input type="number" min={0} max={100} step="1" className={fieldCls} value={rates.masterBasePercent} onChange={(e) => setRates({ ...rates, masterBasePercent: e.target.value })} />
           </Field>
-          <Field label="Админ, ₽">
-            <input type="number" min={0} className={fieldCls} value={rates.receiverBaseRub} onChange={(e) => setRates({ ...rates, receiverBaseRub: e.target.value })} />
+          <Field label="Админ, %">
+            <input type="number" min={0} max={100} step="1" className={fieldCls} value={rates.receiverBasePercent} onChange={(e) => setRates({ ...rates, receiverBasePercent: e.target.value })} />
           </Field>
           <Button onClick={() => void saveRates()}>Сохранить</Button>
         </div>
