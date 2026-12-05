@@ -60,6 +60,13 @@ export function AdminNotificationsBell() {
       transports: ["websocket", "polling"],
       reconnectionDelayMax: 10_000,
     });
+    const refreshSocketToken = () => {
+      const next = localStorage.getItem(AUTH_TOKEN_KEY);
+      if (!next) return;
+      socket.auth = { token: next };
+      socket.disconnect().connect();
+    };
+    window.addEventListener("admin_token_refreshed", refreshSocketToken);
     socket.on("notification", (n: AdminNotification) => {
       setItems((list) => [n, ...list].slice(0, 30));
       setUnread((c) => c + 1);
@@ -74,6 +81,7 @@ export function AdminNotificationsBell() {
     socket.io.on("reconnect", () => void load());
     return () => {
       socket.removeAllListeners();
+      window.removeEventListener("admin_token_refreshed", refreshSocketToken);
       socket.disconnect();
     };
   }, [load, router]);
