@@ -25,7 +25,8 @@ function startOfWeekMonday(date: Date): Date {
 }
 
 function dayKey(d: Date): string {
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 function isSameDay(a: Date, b: Date): boolean {

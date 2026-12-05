@@ -56,7 +56,7 @@ export const useAuth = () => {
     }
     try {
       // Без общего токена в заголовке: вход — публичный запрос
-      const response = await axios.post<LoginResponse>(`${API_BASE_URL}/admin/login`, { login: loginData.login.trim(), password: loginData.password }, { timeout: 15_000 });
+      const response = await axios.post<LoginResponse>(`${API_BASE_URL}/admin/login`, { login: loginData.login.trim(), password: loginData.password }, { timeout: 15_000, withCredentials: true });
       const { token, kind, role } = response.data;
       if (!token || !kind || !role) {
         toast.error("Сервер вернул неполный ответ");

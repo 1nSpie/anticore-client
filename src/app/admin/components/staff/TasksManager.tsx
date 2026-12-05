@@ -37,7 +37,7 @@ const FILTERS: { value: TaskDisplayStatus | ""; label: string }[] = [
   { value: "CANCELLED", label: "Отменены" },
 ];
 
-function CreateForm({ masters, onCreated, onCancel }: { masters: StaffMember[]; onCreated: () => void; onCancel: () => void }) {
+function CreateForm({ assignees, onCreated, onCancel }: { assignees: StaffMember[]; onCreated: () => void; onCancel: () => void }) {
   const [staffId, setStaffId] = useState<number | "">("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -69,11 +69,11 @@ function CreateForm({ masters, onCreated, onCancel }: { masters: StaffMember[]; 
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 md:grid-cols-2">
       <div className="space-y-2">
-        <Label htmlFor="tk-staff">Мастер</Label>
+        <Label htmlFor="tk-staff">Кому</Label>
         <select id="tk-staff" value={staffId} onChange={(e) => setStaffId(e.target.value ? Number(e.target.value) : "")} required
           className="h-9 w-full rounded-md border border-white/20 bg-slate-800 px-2 text-sm">
           <option value="">Выберите…</option>
-          {masters.map((m) => <option key={m.id} value={m.id}>{m.fullName}</option>)}
+          {assignees.map((m) => <option key={m.id} value={m.id}>{m.fullName} ({m.role === "ADMIN" ? "админ" : "мастер"})</option>)}
         </select>
       </div>
       <div className="space-y-2">
@@ -174,7 +174,7 @@ function TaskRow({ task, onChanged }: { task: StaffTask; onChanged: () => void }
 
 export default function TasksManager() {
   const [tasks, setTasks] = useState<StaffTask[]>([]);
-  const [masters, setMasters] = useState<StaffMember[]>([]);
+  const [assignees, setAssignees] = useState<StaffMember[]>([]);
   const [filter, setFilter] = useState<TaskDisplayStatus | "">("");
   const [staffId, setStaffId] = useState<number | "">("");
   const [creating, setCreating] = useState(false);
@@ -197,8 +197,8 @@ export default function TasksManager() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     adminApi.get<StaffMember[]>("/crm/staff")
-      .then((r) => setMasters(r.data.filter((s) => s.role === "MASTER" && !s.blockedAt)))
-      .catch(() => toast.error("Не удалось загрузить мастеров"));
+      .then((r) => setAssignees(r.data.filter((s) => !s.blockedAt)))
+      .catch(() => toast.error("Не удалось загрузить сотрудников"));
   }, []);
 
   return (
@@ -212,16 +212,16 @@ export default function TasksManager() {
           ))}
         </div>
         <div className="flex gap-2">
-          <select aria-label="Мастер" value={staffId} onChange={(e) => setStaffId(e.target.value ? Number(e.target.value) : "")}
+          <select aria-label="Сотрудник" value={staffId} onChange={(e) => setStaffId(e.target.value ? Number(e.target.value) : "")}
             className="h-9 rounded-md border border-white/20 bg-slate-800 px-2 text-sm">
-            <option value="">Все мастера</option>
-            {masters.map((m) => <option key={m.id} value={m.id}>{m.fullName}</option>)}
+            <option value="">Все сотрудники</option>
+            {assignees.map((m) => <option key={m.id} value={m.id}>{m.fullName}</option>)}
           </select>
           {!creating && <Button size="sm" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Новая задача</Button>}
         </div>
       </div>
 
-      {creating && <CreateForm masters={masters} onCancel={() => setCreating(false)} onCreated={() => { setCreating(false); void load(); }} />}
+      {creating && <CreateForm assignees={assignees} onCancel={() => setCreating(false)} onCreated={() => { setCreating(false); void load(); }} />}
 
       {loading ? (
         <Loader2 className="mx-auto h-5 w-5 animate-spin text-slate-500" />

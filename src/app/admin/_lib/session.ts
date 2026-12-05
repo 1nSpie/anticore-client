@@ -4,7 +4,7 @@
 
 import axios, { AxiosError } from "axios";
 import { MASTER_HOME, clearStaffSession, getStaffToken, saveStaffSession } from "../master/_lib/staffSession";
-import { updateApiToken } from "./api";
+import { refreshAdminAccessToken, scheduleAdminTokenRefresh, updateApiToken } from "./api";
 import { API_BASE_URL, AUTH_TOKEN_KEY } from "./constants";
 
 export type SessionRole = "ADMIN" | "MASTER";
@@ -39,6 +39,7 @@ export function applyLogin(res: Pick<LoginResponse, "token" | "kind">): void {
   if (res.kind === "admin") {
     localStorage.setItem(AUTH_TOKEN_KEY, res.token);
     updateApiToken(res.token);
+    scheduleAdminTokenRefresh(res.token);
     clearStaffSession();
   } else {
     saveStaffSession(res.token);
@@ -74,10 +75,25 @@ export async function detectSession(): Promise<SessionRole | null> {
       const { data } = await axios.get<{ role: SessionRole }>(`${API_BASE_URL}/admin/me`, {
         headers: { Authorization: `Bearer ${c.token}` },
         timeout: 10_000,
+        withCredentials: true,
       });
       c.onValid?.(c.token);
+      if (c === candidates[0]) scheduleAdminTokenRefresh(c.token);
       return data.role;
     } catch (e) {
+      if (e instanceof AxiosError && e.response?.status === 401 && c === candidates[0]) {
+        try {
+          const refreshed = await refreshAdminAccessToken();
+          const { data } = await axios.get<{ role: SessionRole }>(`${API_BASE_URL}/admin/me`, {
+            headers: { Authorization: `Bearer ${refreshed}` },
+            timeout: 10_000,
+            withCredentials: true,
+          });
+          return data.role;
+        } catch {
+          /* refresh-сессия тоже истекла — ниже удалим access-токен */
+        }
+      }
       if (e instanceof AxiosError && (e.response?.status === 401 || e.response?.status === 403)) c.drop();
     }
   }

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import NavigationButton from "@/app/glav/components/ui/NavButton";
 import DesktopNavLinks from "@/components/DesktopNavLinks";
-import { Phone, MapPin, ChevronDown } from "lucide-react";
+import { Phone, MapPin, ChevronDown, UserRound } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -102,6 +102,7 @@ export default function Navigation() {
                       : "text-gray-700 hover:text-teal-600 hover:bg-teal-100/50"
                   }`}
                 >
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
                   <span className="text-sm font-medium">Личный кабинет</span>
                 </Link>
 
