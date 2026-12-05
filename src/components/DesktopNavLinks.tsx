@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, UserRound } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { navigationLinks } from "src/lib/contants";
 
 const NAV_OVERFLOW_MAX_WIDTH = 1399;
 const NAV_GAP_PX = 20;
 
-export type NavLinkItem = { label: string; link: string };
+export type NavLinkItem = { label: string; link: string; icon?: typeof UserRound };
 
-const CABINET_LINK: NavLinkItem = { label: "Личный кабинет", link: "/cabinet" };
+const CABINET_LINK: NavLinkItem = { label: "Личный кабинет", link: "/cabinet", icon: UserRound };
 
 function isNavLinkActive(pathname: string, link: string): boolean {
   if (link === "/cabinet") return pathname.startsWith("/cabinet");
@@ -28,7 +28,7 @@ function linkClassName(active: boolean): string {
 
 export default function DesktopNavLinks() {
   const pathname = usePathname();
-  const items = useMemo(
+  const items: NavLinkItem[] = useMemo(
     () => [...navigationLinks, CABINET_LINK],
     [],
   );
@@ -145,6 +145,7 @@ export default function DesktopNavLinks() {
           prefetch={item.link === "/cabinet" ? false : undefined}
           className={linkClassName(isNavLinkActive(pathname, item.link))}
         >
+          {item.icon ? <item.icon className="h-4 w-4" aria-hidden="true" /> : null}
           {item.label}
         </Link>
       ))}
@@ -193,6 +194,7 @@ export default function DesktopNavLinks() {
                     }`}
                     onClick={() => setMoreOpen(false)}
                   >
+                    {item.icon ? <item.icon className="mr-2 inline-block h-4 w-4" aria-hidden="true" /> : null}
                     {item.label}
                   </Link>
                 ))}
