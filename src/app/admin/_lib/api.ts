@@ -56,9 +56,16 @@ let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 export function scheduleAdminTokenRefresh(token: string): void {
   if (refreshTimer) clearTimeout(refreshTimer);
   try {
-    const payload = JSON.parse(atob(token.split(".")[1] ?? "")) as { exp?: number };
+    const encoded = (token.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(encoded)) as { exp?: number };
     if (!payload.exp) return;
     const delay = Math.max(30_000, payload.exp * 1000 - Date.now() - 5 * 60 * 1000);
+    // Таймер браузера не вмещает полный срок 30-дневного токена.
+    const maxDelay = 2 ** 31 - 1;
+    if (delay > maxDelay) {
+      refreshTimer = setTimeout(() => scheduleAdminTokenRefresh(token), maxDelay);
+      return;
+    }
     refreshTimer = setTimeout(() => {
       void refreshAdminAccessToken().catch((error) => {
         if (isAuthRejected(error)) window.dispatchEvent(new CustomEvent("admin_session_expired"));
@@ -94,6 +101,7 @@ export const updateApiToken = (token: string | null): void => {
   if (token) {
     adminApi.defaults.headers.common["Authorization"] = `Bearer ${token}`;
   } else {
+    if (refreshTimer) clearTimeout(refreshTimer);
     delete adminApi.defaults.headers.common["Authorization"];
   }
 };
