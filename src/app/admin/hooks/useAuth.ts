@@ -27,12 +27,18 @@ export const useAuth = () => {
   // При загрузке страницы выясняем, вошёл ли уже кто-то и в какой роли
   useEffect(() => {
     let cancelled = false;
-    void detectSession()
-      .catch(() => null)
-      .then((role) => {
+    let retry: ReturnType<typeof setTimeout>;
+    const restore = async () => {
+      try {
+        const role = await detectSession();
         if (!cancelled) setAuthState({ isAuthenticated: role !== null, isLoading: false, role });
-      });
+      } catch {
+        if (!cancelled) retry = setTimeout(restore, 5000);
+      }
+    };
+    void restore();
     return () => {
+      clearTimeout(retry);
       cancelled = true;
     };
   }, []);

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { adminApi, updateApiToken } from "../_lib/api";
+import { adminApi, isAuthRejected, updateApiToken } from "../_lib/api";
 import { AUTH_TOKEN_KEY } from "../_lib/constants";
 import { MASTER_HOME, hasStaffToken } from "../_lib/session";
 
@@ -15,6 +15,8 @@ export function useRequireAdmin() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    let retry: ReturnType<typeof setTimeout>;
     const run = async () => {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
       if (!token) {
@@ -24,14 +26,20 @@ export function useRequireAdmin() {
       updateApiToken(token);
       try {
         await adminApi.get("/admin/check-auth");
-        setReady(true);
-      } catch {
+        if (!cancelled) setReady(true);
+      } catch (error) {
+        if (cancelled) return;
+        if (!isAuthRejected(error)) {
+          retry = setTimeout(run, 5000);
+          return;
+        }
         localStorage.removeItem(AUTH_TOKEN_KEY);
         updateApiToken(null);
         router.replace("/admin");
       }
     };
     void run();
+    return () => { cancelled = true; clearTimeout(retry); };
   }, [router]);
 
   return ready;
