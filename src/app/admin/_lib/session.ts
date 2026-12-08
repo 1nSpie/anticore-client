@@ -4,7 +4,7 @@
 
 import axios, { AxiosError } from "axios";
 import { MASTER_HOME, clearStaffSession, getStaffToken, saveStaffSession } from "../master/_lib/staffSession";
-import { refreshAdminAccessToken, scheduleAdminTokenRefresh, updateApiToken } from "./api";
+import { isAuthRejected, refreshAdminAccessToken, scheduleAdminTokenRefresh, updateApiToken } from "./api";
 import { API_BASE_URL, AUTH_TOKEN_KEY } from "./constants";
 
 export type SessionRole = "ADMIN" | "MASTER";
@@ -90,11 +90,12 @@ export async function detectSession(): Promise<SessionRole | null> {
             withCredentials: true,
           });
           return data.role;
-        } catch {
-          /* refresh-сессия тоже истекла — ниже удалим access-токен */
+        } catch (refreshError) {
+          if (!isAuthRejected(refreshError)) throw refreshError;
         }
       }
-      if (e instanceof AxiosError && (e.response?.status === 401 || e.response?.status === 403)) c.drop();
+      if (!isAuthRejected(e)) throw e;
+      c.drop();
     }
   }
   return null;

@@ -4,6 +4,10 @@ import axios, { AxiosError, AxiosInstance, type AxiosRequestConfig } from "axios
 import { API_BASE_URL, AUTH_TOKEN_KEY, ADMIN_API_TIMEOUT } from "./constants";
 
 // Создаем экземпляр axios с настройками
+export function isAuthRejected(error: unknown): boolean {
+  return axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0);
+}
+
 export const createAdminApi = (token?: string): AxiosInstance => {
   const instance = axios.create({
     baseURL: API_BASE_URL,
@@ -27,8 +31,9 @@ export const createAdminApi = (token?: string): AxiosInstance => {
           original._adminRetry = true;
           original.headers = { ...original.headers, Authorization: `Bearer ${token}` };
           return instance(original);
-        } catch {
-          window.dispatchEvent(new CustomEvent("admin_session_expired"));
+        } catch (refreshError) {
+          if (isAuthRejected(refreshError)) window.dispatchEvent(new CustomEvent("admin_session_expired"));
+          return Promise.reject(refreshError);
         }
       } else if (error.response?.status === 401) {
         window.dispatchEvent(new CustomEvent("admin_session_expired"));
@@ -55,7 +60,9 @@ export function scheduleAdminTokenRefresh(token: string): void {
     if (!payload.exp) return;
     const delay = Math.max(30_000, payload.exp * 1000 - Date.now() - 5 * 60 * 1000);
     refreshTimer = setTimeout(() => {
-      void refreshAdminAccessToken().catch(() => window.dispatchEvent(new CustomEvent("admin_session_expired")));
+      void refreshAdminAccessToken().catch((error) => {
+        if (isAuthRejected(error)) window.dispatchEvent(new CustomEvent("admin_session_expired"));
+      });
     }, delay);
   } catch {
     /* Некорректный токен будет обработан обычным запросом к API. */

@@ -49,7 +49,7 @@ export function AdminNotificationsBell() {
   useEffect(() => {
     void load();
     setCanPush(pushSupported());
-    void isPushEnabled().then(setPushOn);
+    void isPushEnabled().then(setPushOn).catch(() => setPushOn(false));
 
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     if (!token) return;

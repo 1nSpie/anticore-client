@@ -16,7 +16,7 @@ export function PushToggle() {
 
   useEffect(() => {
     setSupported(pushSupported());
-    void push.isEnabled().then(setOn);
+    void push.isEnabled().then(setOn).catch(() => setOn(false));
   }, [push]);
 
   if (!supported) {
