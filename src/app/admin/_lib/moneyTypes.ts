@@ -10,7 +10,7 @@ export const PAYROLL_ROLE_LABELS: Record<PayrollRole, string> = { MASTER: "Ма�
 
 export type PayrollSettings = { masterBasePercent: number; receiverBasePercent: number };
 
-export type BonusType = { id: number; title: string; amountRub: number; role: PayrollRole; active: boolean; sortOrder: number };
+export type BonusType = { id: number; title: string; percent: number; role: PayrollRole; active: boolean; sortOrder: number };
 
 export type ClosingItem = { key: string; label: string; done: boolean };
 
@@ -21,7 +21,7 @@ export type VisitPayrollEntry = {
   role: PayrollRole;
   baseRub: number;
   accrued: boolean;
-  bonuses: { id: number; typeId: number | null; title: string; amountRub: number }[];
+  bonuses: { id: number; typeId: number | null; title: string; percent: number; amountRub: number }[];
   totalRub: number;
 };
 
@@ -49,7 +49,7 @@ export type PayrollReport = {
     staffName: string;
     role: PayrollRole;
     baseRub: number;
-    bonuses: { title: string; amountRub: number }[];
+    bonuses: { title: string; percent: number; amountRub: number }[];
     totalRub: number;
     accruedAt: string;
   }[];

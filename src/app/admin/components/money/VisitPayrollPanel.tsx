@@ -117,7 +117,7 @@ export function VisitPayrollPanel({ visitId, refreshKey }: { visitId: number; re
                     return (
                       <label key={t.id} className="mt-1 flex min-h-8 cursor-pointer items-center gap-2 text-sm text-slate-300">
                         <input type="checkbox" checked={on} disabled={busy} onChange={(ev) => void toggleBonus(e, t.id, ev.target.checked)} />
-                        {t.title} <span className="text-xs text-slate-500">+{formatRub(t.amountRub)}</span>
+                        {t.title} <span className="text-xs text-slate-500">+{t.percent}% от стоимости авто</span>
                       </label>
                     );
                   })}

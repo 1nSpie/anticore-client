@@ -76,7 +76,7 @@ export const worksApi = {
   async getWorkById(id: number): Promise<Work> {
     const response = await fetch(`${API_BASE_URL}/works/${id}`);
     if (!response.ok) {
-      throw new Error(`Failed to fetch work: ${response.statusText}`);
+      throw Object.assign(new Error(`Failed to fetch work: ${response.statusText}`), { status: response.status });
     }
     
     return response.json();
