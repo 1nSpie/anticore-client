@@ -4,11 +4,9 @@
 # Allow all web crawlers to access the site
 User-agent: *
 Allow: /
-Sitemap: https://xn--80aaag6amsblus.xn--p1ai/sitemap.ts
 
 # Disallow specific paths that shouldn't be indexed
 Disallow: /api/
-Disallow: /_next/
 Disallow: /admin/
 Disallow: /dashboard/
 Disallow: /.well-known/
@@ -39,21 +37,6 @@ Disallow: /*?*
 Disallow: /*&*
 Disallow: /*sessionid*
 Disallow: /*sid=*
-
-# Google-specific directives
-User-agent: Googlebot
-Allow: /
-Crawl-delay: 1
-
-# Yandex-specific directives (important for Russian market)
-User-agent: YandexBot
-Allow: /
-Crawl-delay: 1
-
-# Bing-specific directives
-User-agent: Bingbot
-Allow: /
-Crawl-delay: 1
 
 # Block bad bots and scrapers
 User-agent: AhrefsBot

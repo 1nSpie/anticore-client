@@ -101,7 +101,7 @@ export const blogApiClient = {
     return response.data;
   },
 
-  async getFeaturedPost(): Promise<BlogPost> {
+  async getFeaturedPost(): Promise<BlogPost | null> {
     const response = await blogApi.get('/posts/featured');
     return response.data;
   },

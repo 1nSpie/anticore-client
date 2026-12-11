@@ -1,0 +1,312 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { worksApi, Work, WorkCategory } from "./worksApi";
+import ServerImage from "../ui/ui/ServerImage";
+import FeedbackLine from "../ui/ui/FeedbackLine";
+
+const pageVariants = {
+  hidden: { opacity: 0, y: 10 },
+  enter: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -10 },
+};
+
+// Упрощенные варианты анимации
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.04, // Быстрее
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 20, // Меньший сдвиг
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
+  hover: {
+    y: -4, // Меньший подъем при наведении
+  },
+};
+
+export default function WorksPageContent({ works: initialWorks, categories }: {
+  works: Work[];
+  categories: WorkCategory[];
+}) {
+  const [works, setWorks] = useState(initialWorks);
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const [filtering, setFiltering] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleCategoryFilter = async (categoryId: number | null) => {
+    try {
+      setFiltering(true);
+      setSelectedCategory(categoryId);
+      const filteredWorks = await worksApi.getWorks({
+        categoryId: categoryId || undefined,
+        published: true,
+      });
+      setWorks(filteredWorks);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to filter works");
+    } finally {
+      setFiltering(false);
+    }
+  };
+
+  if (error) {
+    return (
+      <div className="bg-gradient-to-br from-gray-50 via-white to-teal-50 dark:from-gray-900 dark:via-gray-800 dark:to-teal-900/20 min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-red-600 mb-4">Ошибка</h2>
+          <p className="text-gray-600 dark:text-gray-300 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-[#007478] hover:bg-[#005a5e] dark:hover:bg-[#009a9f] text-white px-6 py-2 rounded-lg transition-colors"
+          >
+            Попробовать снова
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={false}
+      animate="enter"
+      exit="exit"
+      variants={pageVariants}
+      transition={{ duration: 0.3 }} // Быстрее
+      className="bg-gradient-to-br from-gray-50 via-white to-teal-50 dark:from-gray-900 dark:via-gray-800 dark:to-teal-900/20 min-h-screen"
+    >
+      <section
+        className="relative overflow-hidden py-20 lg:py-32 pt-30"
+        style={{
+          background:
+            "radial-gradient(900px circle at 20% 18%, rgba(0, 148, 151, 0.12), transparent 55%), radial-gradient(1100px circle at 80% 12%, rgba(15, 23, 42, 0.12), transparent 60%), linear-gradient(180deg, rgba(13, 22, 36, 0.94), rgba(13, 22, 36, 0.82))",
+        }}
+      >
+        <div className="max-w-[85rem] mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <motion.div
+            className="text-center mb-16"
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }} // Быстрее
+          >
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-teal-700 dark:from-white dark:via-gray-100 dark:to-teal-300 bg-clip-text text-transparent lg:leading-tight mb-4">
+              Наши работы
+            </h1>
+            <p className="mt-4 md:text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+              Примеры выполненных проектов по антикоррозийной обработке
+              автомобилей разных марок и моделей
+            </p>
+          </motion.div>
+
+          {/* Categories Filter */}
+          <div className="flex flex-wrap justify-center gap-2 mb-12">
+            <button
+              onClick={() => handleCategoryFilter(null)}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                selectedCategory === null
+                  ? "bg-[#007478] text-white shadow-lg"
+                  : "bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm text-gray-700 dark:text-gray-300 hover:bg-[#007478]/10 dark:hover:bg-gray-700 border border-gray-200/50 dark:border-gray-700/50"
+              }`}
+            >
+              Все работы
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                onClick={() => handleCategoryFilter(category.id)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                  selectedCategory === category.id
+                    ? "bg-[#007478] text-white shadow-lg"
+                    : "bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm text-gray-700 dark:text-gray-300 hover:bg-[#007478]/10 dark:hover:bg-gray-700 border border-gray-200/50 dark:border-gray-700/50"
+                }`}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Works Grid */}
+          <div className="relative min-h-[400px]">
+            <AnimatePresence mode="wait">
+              {filtering ? (
+                <motion.div
+                  key="loading"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 bg-gradient-to-br from-gray-50 via-white to-teal-50 dark:from-gray-900 dark:via-gray-800 dark:to-teal-900/20 bg-opacity-50 flex items-center justify-center z-10"
+                >
+                  <div className="text-center">
+                    <motion.div
+                      className="w-8 h-8 border-b-2 border-[#007478] mx-auto mb-2 rounded-full"
+                      animate={{ rotate: 360 }}
+                      transition={{
+                        duration: 1,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                    />
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Фильтрация работ...
+                    </p>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="works-grid"
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16"
+                  variants={containerVariants}
+                  initial={false}
+                  animate="visible"
+                >
+                  {works.map((work, index) => (
+                    <motion.article
+                      key={work.id}
+                      className="relative bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl overflow-hidden shadow-lg cursor-pointer transform-gpu border border-gray-200/50 dark:border-gray-700/50 hover:shadow-xl transition-all duration-300"
+                      variants={cardVariants}
+                      whileHover="hover"
+
+                    >
+                      {/* Before/After Images */}
+                      <div className="relative overflow-hidden">
+                        <div className="grid grid-cols-2 gap-0.5">
+                          <div className="relative aspect-[4/3] overflow-hidden bg-gray-200 dark:bg-gray-600">
+                            <ServerImage
+                              filePath={work.beforeImage ?? ""}
+                              alt={`${work.title} - До обработки`}
+                              fill
+                              className="object-cover object-center"
+                              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
+                              quality={90}
+                              priority={index < 6}
+                            />
+                            <div className="absolute bottom-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-medium shadow-sm">
+                              До
+                            </div>
+                          </div>
+                          <div className="relative aspect-[4/3] overflow-hidden bg-gray-200 dark:bg-gray-600">
+                            <ServerImage
+                              filePath={work.afterImage ?? ""}
+                              alt={`${work.title} - После обработки`}
+                              fill
+                              className="object-cover object-center"
+                              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
+                              quality={90}
+                              priority={index < 6}
+                            />
+                            <div className="absolute bottom-2 left-2 bg-green-500 text-white px-2 py-1 rounded text-xs font-medium shadow-sm">
+                              После
+                            </div>
+                          </div>
+                        </div>
+                        <div className="absolute top-2 right-2 flex gap-2">
+                          <span className="bg-[#007478] text-white px-2 py-1 rounded text-xs font-medium backdrop-blur-sm shadow-sm">
+                            {work.year}
+                          </span>
+                          {work.featured && (
+                            <span className="bg-green-500 text-white px-2 py-1 rounded text-xs font-medium backdrop-blur-sm shadow-sm">
+                              ★
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="px-6 pt-6 h-72">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-xs text-[#007478] dark:text-[#00a2a6] font-medium">
+                            {work.category.name}
+                          </span>
+                          <span className="text-xs text-gray-500">•</span>
+                          <span className="text-xs text-gray-500">
+                            {work.carBrand} {work.carModel}
+                          </span>
+                        </div>
+
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                          {work.title}
+                        </h3>
+                        <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
+                          {work.description}
+                        </p>
+
+                        {/* Services */}
+                        <div className="mb-4">
+                          <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                            Выполненные работы:
+                          </h4>
+                          <ul className="space-y-1">
+                            {work.services
+                              .slice(0, 3)
+                              .map((service) => (
+                                <li
+                                  key={service.id}
+                                  className="flex items-center text-xs text-gray-600 dark:text-gray-300"
+                                >
+                                  <svg
+                                    className="w-3 h-3 text-[#007478] dark:text-[#00a2a6] mr-2 flex-shrink-0"
+                                    fill="currentColor"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                  {service.name}
+                                </li>
+                              ))}
+                            {work.services.length > 3 && (
+                              <li className="text-xs text-gray-500 dark:text-gray-400 ml-5">
+                                +{work.services.length - 3} еще...
+                              </li>
+                            )}
+                          </ul>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between p-6 border-t border-gray-200/50 dark:border-gray-700/50">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          Время работы: {work.duration}
+                        </span>
+                        <Link href={`/works/${work.id}`} aria-label={`Подробнее: ${work.title}`} className="after:absolute after:inset-0 text-[#007478] dark:text-[#00a2a6] hover:text-[#005a5e] dark:hover:text-[#00cfd5] font-medium text-sm transition-colors flex items-center gap-1">
+                          Подробнее
+                          <span>→</span>
+                        </Link>
+                      </div>
+                    </motion.article>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          {works.length === 0 && (
+            <div className="text-center py-16">
+              <p className="text-gray-600 dark:text-gray-300 text-lg mb-4">
+                Работы не найдены
+              </p>
+              <p className="text-gray-500 dark:text-gray-400 text-sm">
+                Попробуйте выбрать другую категорию или обновите страницу
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+      <FeedbackLine />
+    </motion.div>
+  );
+}

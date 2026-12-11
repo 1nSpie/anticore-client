@@ -152,7 +152,7 @@ function Report() {
 function Settings() {
   const [rates, setRates] = useState<{ masterBasePercent: string; receiverBasePercent: string } | null>(null);
   const [types, setTypes] = useState<BonusType[]>([]);
-  const [draft, setDraft] = useState<{ title: string; amountRub: string; role: PayrollRole }>({ title: "", amountRub: "", role: "MASTER" });
+  const [draft, setDraft] = useState<{ title: string; percent: string; role: PayrollRole }>({ title: "", percent: "", role: "MASTER" });
 
   const load = useCallback(async () => {
     try {
@@ -182,8 +182,8 @@ function Settings() {
 
   const addType = async () => {
     try {
-      await adminApi.post("/crm/payroll/bonus-types", { title: draft.title, amountRub: Number(draft.amountRub) || 0, role: draft.role });
-      setDraft({ ...draft, title: "", amountRub: "" });
+      await adminApi.post("/crm/payroll/bonus-types", { title: draft.title, percent: Number(draft.percent) || 0, role: draft.role });
+      setDraft({ ...draft, title: "", percent: "" });
       await load();
     } catch (e) {
       toast.error(apiErrorText(e, "Не удалось добавить выплату"));
@@ -228,10 +228,10 @@ function Settings() {
               <input
                 type="number"
                 min={0}
-                aria-label={`Сумма: ${t.title}`}
+                aria-label={`Процент: ${t.title}`}
                 className={`${fieldCls} ml-auto w-28`}
-                defaultValue={t.amountRub}
-                onBlur={(e) => Number(e.target.value) !== t.amountRub && void patchType(t.id, { amountRub: Number(e.target.value) || 0 })}
+                defaultValue={t.percent}
+                onBlur={(e) => Number(e.target.value) !== t.percent && void patchType(t.id, { percent: Number(e.target.value) || 0 })}
               />
               <Button variant="ghost" size="sm" onClick={() => void patchType(t.id, { active: !t.active })}>
                 {t.active ? "Отключить" : "Включить"}
@@ -243,8 +243,8 @@ function Settings() {
           <Field label="Название" className="min-w-48 flex-1">
             <input className={fieldCls} value={draft.title} placeholder="Например, Чистота" onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           </Field>
-          <Field label="Сумма, ₽">
-            <input type="number" min={0} className={`${fieldCls} w-28`} value={draft.amountRub} onChange={(e) => setDraft({ ...draft, amountRub: e.target.value })} />
+          <Field label="Процент, %">
+            <input type="number" min={0} max={100} step="0.01" className={`${fieldCls} w-28`} value={draft.percent} onChange={(e) => setDraft({ ...draft, percent: e.target.value })} />
           </Field>
           <Field label="Кому">
             <select className={fieldCls} value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value as PayrollRole })}>
